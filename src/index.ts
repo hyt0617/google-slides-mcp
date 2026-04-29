@@ -5,13 +5,14 @@ import { google } from 'googleapis';
 import { checkEnvironmentVariables } from './utils/envCheck.js';
 import { getStartupErrorMessage } from './utils/errorHandler.js';
 import { setupToolHandlers } from './serverHandlers.js';
+import { loadRefreshToken } from './utils/tokenStore.js';
+import { redact } from './utils/redact.js';
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
-const REFRESH_TOKEN = process.env.GOOGLE_REFRESH_TOKEN;
 
-// Check required environment variables before proceeding
 checkEnvironmentVariables();
+const REFRESH_TOKEN = loadRefreshToken();
 
 const initializeAndRunServer = async () => {
   try {
@@ -57,7 +58,7 @@ const initializeAndRunServer = async () => {
     console.error('Google Slides MCP server running and connected via stdio.');
   } catch (error: unknown) {
     const errorMessage = getStartupErrorMessage(error);
-    console.error('Failed to start Google Slides MCP server:', errorMessage, error);
+    console.error('Failed to start Google Slides MCP server:', redact(errorMessage));
     process.exit(1);
   }
 };

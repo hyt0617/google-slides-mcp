@@ -1,4 +1,5 @@
 import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
+import { redact } from './redact.js';
 
 /**
  * Handles errors from Google API calls and converts them into McpError instances.
@@ -23,9 +24,9 @@ const extractRawErrorMessage = (err: unknown): string => {
 
 export const handleGoogleApiError = (error: unknown, toolName: string): McpError => {
   const rawErrorMessage = extractRawErrorMessage(error);
-  const finalErrorMessage = `Google API Error in ${toolName}: ${rawErrorMessage}`;
+  const finalErrorMessage = redact(`Google API Error in ${toolName}: ${rawErrorMessage}`);
 
-  console.error(`Google API Error (${toolName}):`, error);
+  console.error(`Google API Error (${toolName}):`, redact(error));
   return new McpError(ErrorCode.InternalError, finalErrorMessage);
 };
 
